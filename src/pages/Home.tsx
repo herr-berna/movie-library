@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
+import AppHeader from '../components/AppHeader';
 import MovieCard from '../components/MovieCard';
-import SearchBar from '../components/SearchBar';
 import { getPopularMovies, searchMovies } from '../services/movieApi';
 import { Movie } from '../types/movie';
 
@@ -56,10 +56,7 @@ export default function Home() {
 
   return (
     <div className="home">
-      <header className="header">
-        <h1>Biblioteca de Filmes</h1>
-        <SearchBar onSearch={setSearchQuery} />
-      </header>
+      <AppHeader onSearch={setSearchQuery} />
 
       <main className="main-content">
         {loading && <div className="loading">Carregando filmes...</div>}

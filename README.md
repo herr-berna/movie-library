@@ -1,224 +1,331 @@
-# Biblioteca de Filmes 🎬
+﻿# Biblioteca de Filmes
 
-A minimal, clean movie library web app built with **React** + **TypeScript** + **Vite**. Browse popular movies, search by title, and view detailed information about each film. Inspired by movie catalog UIs but focused purely on information browsing.
+A full-stack movie catalog application. The frontend lets users browse and search movies from TMDb, create an account, log in, and save favorite movies. The backend stores users and favorite IMDb IDs only; movie metadata is fetched from OMDb when needed.
 
-## Features ✨
+## Features
 
-- **Home Page**: Browse popular movies in a responsive grid layout
-- **Search**: Real-time search with 400ms debounce
-- **Movie Details**: Click any movie to see full information:
-  - Large poster image
-  - Title, overview, and genres
-  - Release date, runtime, and rating
-- **Dark Theme**: Sleek, modern interface inspired by streaming platforms
-- **Responsive Design**: Works on desktop, tablet, and mobile
-- **Loading & Error States**: Friendly feedback for users
-- **Zero Dependencies**: Uses only React, React Router, and vanilla CSS
+- Browse popular movies from TMDb
+- Search movies with debounced input
+- View movie details, including poster, overview, runtime, genres, and rating
+- Register and log in with JWT authentication
+- Save and remove favorite movies
+- View a user profile with saved favorite movie details
+- PostgreSQL database for users and favorites
+- Alembic migrations for backend schema management
+- Docker Compose setup for FastAPI and PostgreSQL
+- FastAPI Swagger docs at `/docs`
 
-## Tech Stack 🛠️
+## Tech Stack
 
-- **React 18** - UI library with hooks
-- **TypeScript** - Type-safe development
-- **Vite** - Lightning-fast build tool
-- **React Router v6** - Client-side routing
-- **Plain CSS** - No Tailwind, no UI frameworks
-- **TMDb API** - Movie data source
+Frontend:
+- React 18
+- TypeScript
+- Vite
+- React Router
+- Plain CSS
+- TMDb API for browsing and movie details
 
-## Project Structure 📁
+Backend:
+- FastAPI
+- SQLAlchemy 2.x
+- PostgreSQL
+- Alembic
+- JWT authentication
+- bcrypt password hashing
+- Pydantic
+- python-dotenv
+- OMDb API for favorite validation and favorite detail rendering
 
+## Project Structure
+
+```text
+.
+├── backend/
+│   ├── alembic/
+│   │   ├── env.py
+│   │   └── versions/
+│   ├── app/
+│   │   ├── routers/
+│   │   │   ├── auth.py
+│   │   │   ├── favorites.py
+│   │   │   └── users.py
+│   │   ├── services/
+│   │   │   └── omdb.py
+│   │   ├── auth.py
+│   │   ├── database.py
+│   │   ├── dependencies.py
+│   │   ├── main.py
+│   │   ├── models.py
+│   │   ├── schemas.py
+│   │   ├── security.py
+│   │   └── settings.py
+│   ├── tests/
+│   ├── Dockerfile
+│   ├── alembic.ini
+│   └── requirements.txt
+├── src/
+│   ├── components/
+│   │   ├── AppHeader.tsx
+│   │   ├── MovieCard.tsx
+│   │   └── SearchBar.tsx
+│   ├── context/
+│   │   └── AuthContext.tsx
+│   ├── pages/
+│   │   ├── AuthPage.tsx
+│   │   ├── Home.tsx
+│   │   ├── MovieDetails.tsx
+│   │   └── Profile.tsx
+│   ├── services/
+│   │   ├── backendApi.ts
+│   │   └── movieApi.ts
+│   ├── types/
+│   │   └── movie.ts
+│   ├── App.css
+│   ├── App.tsx
+│   └── main.tsx
+├── docker-compose.yml
+└── package.json
 ```
-src/
-├── components/
-│   ├── MovieCard.tsx        # Reusable movie card component
-│   └── SearchBar.tsx        # Search input with debounce
-├── pages/
-│   ├── Home.tsx             # Main browsing page
-│   └── MovieDetails.tsx     # Movie details page
-├── services/
-│   └── movieApi.ts          # API fetch functions & helpers
-├── types/
-│   └── movie.ts             # TypeScript interfaces
-├── App.tsx                  # Main router component
-├── App.css                  # All styling
-└── main.tsx                 # Entry point
+
+## Environment Variables
+
+Copy the example file:
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-## Setup Instructions 🚀
+Configure these values in `.env`:
 
-### 1. Prerequisites
+```env
+VITE_TMDB_API_KEY=your_tmdb_api_key
+VITE_API_BASE_URL=http://localhost:8000
 
-Ensure you have Node.js 16+ installed:
-```bash
-node --version
-npm --version
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/moviesdb
+JWT_SECRET_KEY=replace-with-a-long-random-secret
+JWT_ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+OMDB_API_KEY=your_omdb_api_key
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```
 
-### 2. Get a TMDb API Key
+API keys:
+- TMDb key: https://www.themoviedb.org/settings/api
+- OMDb key: https://www.omdbapi.com/apikey.aspx
 
-1. Visit [https://www.themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)
-2. Create a free account (or log in)
-3. Request an API key (choose "Developer" option)
-4. Copy your API key
+Important: `VITE_TMDB_API_KEY` and `OMDB_API_KEY` are different keys from different services.
 
-### 3. Clone/Download the Project
+## Running the App
 
-```bash
-cd d:\SENAC\26.1\frameworks\biblioteca-filmes
-```
+Install frontend dependencies:
 
-### 4. Install Dependencies
-
-```bash
+```powershell
 npm install
 ```
 
-### 5. Create Environment File
+Start the backend and database:
 
-Copy `.env.example` to `.env`:
-
-```bash
-# On Windows (PowerShell)
-Copy-Item .env.example .env
-
-# On Windows (Command Prompt)
-copy .env.example .env
-
-# On macOS/Linux
-cp .env.example .env
+```powershell
+docker compose up -d --build
 ```
 
-Then open `.env` and add your TMDb API key:
+The backend will:
+- start PostgreSQL on `localhost:5432`
+- run Alembic migrations automatically
+- start FastAPI on `localhost:8000`
+
+Start the frontend:
+
+```powershell
+npm run dev
+```
+
+Open:
+
+```text
+http://localhost:5173
+```
+
+API docs:
+
+```text
+http://localhost:8000/docs
+```
+
+## Main Frontend Routes
+
+- `/` - movie catalog and search
+- `/movie/:id` - movie details and favorite action
+- `/auth` - register and login
+- `/profile` - authenticated user profile and favorite library
+
+Favoriting happens on the movie details page because TMDb includes the IMDb ID in the details response. The backend needs that IMDb ID to validate the movie with OMDb.
+
+## Backend API
+
+Authentication:
+- `POST /auth/register`
+- `POST /auth/login`
+
+Users:
+- `GET /users/me`
+
+Favorites:
+- `GET /favorites`
+- `POST /favorites`
+- `DELETE /favorites/{imdb_id}`
+- `GET /favorites/details`
+
+Health:
+- `GET /health`
+
+## Database
+
+The backend stores only:
+
+- users
+- favorite IMDb IDs per user
+
+It does not permanently store movie metadata. Titles, posters, years, genres, runtime, and IMDb ratings are requested from OMDb when `/favorites/details` is called.
+
+Tables:
+- `users`
+- `favorites`
+
+The `favorites` table has a unique constraint on `(user_id, imdb_id)` so one user cannot favorite the same movie twice.
+
+## Testing
+
+Run backend tests:
+
+```powershell
+pytest backend\tests -p no:cacheprovider
+```
+
+Run frontend production build:
+
+```powershell
+npm run build
+```
+
+On Windows PowerShell, if `npm` is blocked by script execution policy, use:
+
+```powershell
+npm.cmd run build
+```
+
+## Useful Docker Commands
+
+Start or rebuild:
+
+```powershell
+docker compose up -d --build
+```
+
+Check containers:
+
+```powershell
+docker compose ps
+```
+
+View API logs:
+
+```powershell
+docker compose logs api --tail 80
+```
+
+Stop containers:
+
+```powershell
+docker compose down
+```
+
+## Troubleshooting
+
+### OMDb API key is not configured
+
+Make sure `.env` contains:
 
 ```env
-VITE_TMDB_API_KEY=your_actual_api_key_here
+OMDB_API_KEY=your_omdb_api_key
 ```
 
-**⚠️ Important**: Replace `your_actual_api_key_here` with your actual key from TMDb.
+Then restart Docker:
 
-### 6. Start Development Server
+```powershell
+docker compose up -d --build
+```
 
-```bash
+### TMDb API key warning
+
+Make sure `.env` contains:
+
+```env
+VITE_TMDB_API_KEY=your_tmdb_api_key
+```
+
+Restart the frontend dev server after changing Vite environment variables.
+
+### Cannot access the backend from the frontend
+
+Check:
+
+```env
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+Also confirm the backend is healthy:
+
+```powershell
+Invoke-RestMethod -Uri http://localhost:8000/health
+```
+
+### PowerShell blocks npm
+
+Use `npm.cmd`:
+
+```powershell
+npm.cmd run dev
+npm.cmd run build
+```
+
+## To run without docker:
+
+1. Install Requirements
+You need:
+Node.js
+Python 3.12+
+PostgreSQL
+2. Create Database
+In PostgreSQL, create a database:
+CREATE DATABASE moviesdb;
+3. Configure .env
+Use a local PostgreSQL URL:
+DATABASE_URL=postgresql://postgres:your_password@localhost:5432/moviesdb
+JWT_SECRET_KEY=replace-with-a-long-random-secret
+OMDB_API_KEY=your_omdb_api_key
+VITE_TMDB_API_KEY=your_tmdb_api_key
+VITE_API_BASE_URL=http://localhost:8000
+4. Install Backend Dependencies
+From the project root:
+pip install -r backend\requirements.txt
+5. Run Migrations
+cd backend
+alembic upgrade head
+6. Start Backend
+Still inside backend:
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+API docs:
+http://localhost:8000/docs
+7. Start Frontend
+In another terminal, from the project root:
+npm install
 npm run dev
-```
+Frontend:
+http://localhost:5173
+If PowerShell blocks npm, use npm.cmd run dev.
 
-The app will be available at: **http://localhost:5173**
 
-## Available Commands 📟
+## License
 
-```bash
-# Start development server with hot reload
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build locally
-npm run preview
-```
-
-## How to Use 📖
-
-1. **Homepage**: Opens to a grid of popular movies
-2. **Search**: Type in the search bar to filter by movie title (auto-debounced)
-3. **Movie Details**: Click any movie card to see full information
-4. **Back**: Click "← Voltar" button to return to homepage
-
-## API Reference 📡
-
-This app uses **The Movie Database (TMDb) API**:
-- **Documentation**: [https://www.themoviedb.org/settings/api](https://www.themoviedb.org/settings/api)
-- **Free tier**: Unlimited requests
-- **Rate limit**: 40 requests per 10 seconds
-
-## Code Examples 💡
-
-### Fetching Movies
-
-```typescript
-// From src/services/movieApi.ts
-import { getPopularMovies, searchMovies } from './services/movieApi';
-
-// Get popular movies
-const data = await getPopularMovies(page);
-
-// Search for movies
-const results = await searchMovies('Inception', page);
-```
-
-### Creating a Custom Component
-
-```typescript
-// Example: Adding a new component
-import { useState, useEffect } from 'react';
-import { Movie } from '../types/movie';
-
-export default function MyComponent() {
-  const [movies, setMovies] = useState<Movie[]>([]);
-
-  return (
-    <div>
-      {movies.map(movie => (
-        <div key={movie.id}>{movie.title}</div>
-      ))}
-    </div>
-  );
-}
-```
-
-## Styling 🎨
-
-All styles are in `src/App.css` with a dark theme:
-- Background: `#0f0f0f` (near black)
-- Text: `#e0e0e0` (light gray)
-- Accent: `#ffc107` (yellow/gold for ratings)
-- Card bg: `#1a1a1a` (dark gray)
-
-To customize colors, edit the CSS variables in `App.css`.
-
-## Troubleshooting 🔧
-
-### "API key not set" Warning
-- Check `.env` file exists
-- Verify `VITE_TMDB_API_KEY=your_key` is correct
-- Restart dev server after updating `.env`
-
-### CORS Errors
-- The TMDb API is CORS-enabled
-- If issues occur, ensure your API key is valid
-
-### Blank Page on Load
-- Open browser console (F12)
-- Check for red errors
-- Verify API key is set and valid
-
-### Slow Build/Dev
-- Delete `node_modules` and run `npm install` again
-- Clear Vite cache: delete `.vite` folder
-
-## Future Enhancements 🚀
-
-Ideas for extending the project:
-- ⭐ Add favorites/watchlist (localStorage)
-- 🎬 Show similar movies recommendations
-- 📊 Add movie reviews and comments
-- 🎭 Filter by genre, rating, year
-- 🌙 Toggle light/dark theme
-- 📱 Add PWA support for offline use
-
-## License 📜
-
-MIT - Feel free to use and modify!
-
-## Resources 🔗
-
-- [React Documentation](https://react.dev)
-- [TypeScript Handbook](https://www.typescriptlang.org/docs/)
-- [Vite Guide](https://vitejs.dev/guide/)
-- [React Router](https://reactrouter.com/)
-- [TMDb API Docs](https://developer.themoviedb.org/docs)
-
----
-
-**Made with ❤️ for learning React + TypeScript**
-
-Have questions? Check the code comments or the component files for detailed explanations!
+MIT

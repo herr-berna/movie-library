@@ -3,3 +3,9 @@ dist/
 .env
 .env.local
 .DS_Store
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+*.db-journal
+pytest-cache-files-*/

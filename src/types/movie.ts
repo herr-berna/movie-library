@@ -5,6 +5,7 @@ export interface Movie {
   release_date: string;
   vote_average: number;
   overview: string;
+  imdb_id?: string | null;
   genre_ids?: number[];
   runtime?: number;
   genres?: Genre[];

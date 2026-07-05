@@ -1,17 +1,32 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import AppHeader from '../components/AppHeader';
+import { useAuth } from '../context/AuthContext';
+import { addFavorite, getFavorites, removeFavorite } from '../services/backendApi';
 import { getMovieDetails, getPosterUrl } from '../services/movieApi';
 import { Movie } from '../types/movie';
 
 export default function MovieDetails() {
   const { id } = useParams<{ id: string }>();
+  const { user } = useAuth();
   const [movie, setMovie] = useState<Movie | null>(null);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [favoriteLoading, setFavoriteLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [favoriteError, setFavoriteError] = useState<string | null>(null);
 
   useEffect(() => {
     fetchMovieDetails();
   }, [id]);
+
+  useEffect(() => {
+    if (user) {
+      fetchFavoriteIds();
+    } else {
+      setFavoriteIds([]);
+    }
+  }, [user]);
 
   async function fetchMovieDetails() {
     if (!id) return;
@@ -25,6 +40,36 @@ export default function MovieDetails() {
       setError(err instanceof Error ? err.message : 'Erro ao carregar detalhes do filme');
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function fetchFavoriteIds() {
+    try {
+      const data = await getFavorites();
+      setFavoriteIds(data.map((favorite) => favorite.imdb_id));
+    } catch (err) {
+      setFavoriteError(err instanceof Error ? err.message : 'Erro ao carregar favoritos');
+    }
+  }
+
+  async function handleFavoriteToggle() {
+    if (!movie?.imdb_id) return;
+
+    try {
+      setFavoriteLoading(true);
+      setFavoriteError(null);
+
+      if (favoriteIds.includes(movie.imdb_id)) {
+        await removeFavorite(movie.imdb_id);
+        setFavoriteIds((current) => current.filter((imdbId) => imdbId !== movie.imdb_id));
+      } else {
+        await addFavorite(movie.imdb_id);
+        setFavoriteIds((current) => [...current, movie.imdb_id as string]);
+      }
+    } catch (err) {
+      setFavoriteError(err instanceof Error ? err.message : 'Erro ao atualizar favorito');
+    } finally {
+      setFavoriteLoading(false);
     }
   }
 
@@ -48,9 +93,12 @@ export default function MovieDetails() {
   const rating = movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A';
   const runtime = movie.runtime ? `${movie.runtime} min` : 'N/A';
   const genreNames = movie.genres?.map(g => g.name).join(', ') || 'N/A';
+  const isFavorite = Boolean(movie.imdb_id && favoriteIds.includes(movie.imdb_id));
 
   return (
-    <div className="movie-details">
+    <div className="movie-details-page">
+      <AppHeader />
+      <main className="movie-details">
       <Link to="/" className="back-link">← Voltar</Link>
       
       <div className="details-container">
@@ -62,7 +110,23 @@ export default function MovieDetails() {
         </div>
         
         <div className="details-info">
-          <h1>{movie.title}</h1>
+          <div className="details-heading">
+            <h1>{movie.title}</h1>
+            {user ? (
+              <button
+                type="button"
+                className={isFavorite ? 'favorite-button active' : 'favorite-button'}
+                disabled={!movie.imdb_id || favoriteLoading}
+                onClick={handleFavoriteToggle}
+              >
+                {favoriteLoading ? 'Salvando...' : isFavorite ? 'Favorito' : 'Favoritar'}
+              </button>
+            ) : (
+              <Link to="/auth" className="favorite-button">Entrar para favoritar</Link>
+            )}
+          </div>
+
+          {favoriteError && <div className="inline-error">{favoriteError}</div>}
           
           <div className="meta-info">
             <div className="meta-item">
@@ -89,6 +153,7 @@ export default function MovieDetails() {
           </div>
         </div>
       </div>
+      </main>
     </div>
   );
 }
