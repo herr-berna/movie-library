@@ -4,7 +4,7 @@ import time
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from .routers import auth, favorites, users
+from .routers import auth, favorites, movies, users
 from .settings import settings
 
 logging.basicConfig(level=logging.INFO)
@@ -42,3 +42,4 @@ def health_check() -> dict[str, str]:
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(favorites.router)
+app.include_router(movies.router)

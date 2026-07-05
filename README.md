@@ -1,10 +1,10 @@
 ﻿# Biblioteca de Filmes
 
-A full-stack movie catalog application. The frontend lets users browse and search movies from TMDb, create an account, log in, and save favorite movies. The backend stores users and favorite IMDb IDs only; movie metadata is fetched from OMDb when needed.
+A full-stack movie catalog application. The frontend lets users browse and search movies through the FastAPI backend, create an account, log in, and save favorite movies. OMDb is the single movie metadata provider.
 
 ## Features
 
-- Browse popular movies from TMDb
+- Browse and search movies from OMDb
 - Search movies with debounced input
 - View movie details, including poster, overview, runtime, genres, and rating
 - Register and log in with JWT authentication
@@ -23,7 +23,7 @@ Frontend:
 - Vite
 - React Router
 - Plain CSS
-- TMDb API for browsing and movie details
+- Backend movie API client
 
 Backend:
 - FastAPI
@@ -34,7 +34,7 @@ Backend:
 - bcrypt password hashing
 - Pydantic
 - python-dotenv
-- OMDb API for favorite validation and favorite detail rendering
+- OMDb API for catalog search, movie details, favorite validation, and favorite detail rendering
 
 ## Project Structure
 
@@ -98,7 +98,6 @@ Copy-Item .env.example .env
 Configure these values in `.env`:
 
 ```env
-VITE_TMDB_API_KEY=your_tmdb_api_key
 VITE_API_BASE_URL=http://localhost:8000
 
 DATABASE_URL=postgresql://postgres:postgres@localhost:5432/moviesdb
@@ -109,11 +108,8 @@ OMDB_API_KEY=your_omdb_api_key
 CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```
 
-API keys:
-- TMDb key: https://www.themoviedb.org/settings/api
+API key:
 - OMDb key: https://www.omdbapi.com/apikey.aspx
-
-Important: `VITE_TMDB_API_KEY` and `OMDB_API_KEY` are different keys from different services.
 
 ## Running the App
 
@@ -155,11 +151,11 @@ http://localhost:8000/docs
 ## Main Frontend Routes
 
 - `/` - movie catalog and search
-- `/movie/:id` - movie details and favorite action
+- `/movie/:imdb_id` - movie details and favorite action
 - `/auth` - register and login
 - `/profile` - authenticated user profile and favorite library
 
-Favoriting happens on the movie details page because TMDb includes the IMDb ID in the details response. The backend needs that IMDb ID to validate the movie with OMDb.
+Movies can be favorited from the catalog page or the details page because OMDb search results include IMDb IDs.
 
 ## Backend API
 
@@ -175,6 +171,10 @@ Favorites:
 - `POST /favorites`
 - `DELETE /favorites/{imdb_id}`
 - `GET /favorites/details`
+
+Movies:
+- `GET /movies/search?query=matrix`
+- `GET /movies/{imdb_id}`
 
 Health:
 - `GET /health`
@@ -256,16 +256,6 @@ Then restart Docker:
 docker compose up -d --build
 ```
 
-### TMDb API key warning
-
-Make sure `.env` contains:
-
-```env
-VITE_TMDB_API_KEY=your_tmdb_api_key
-```
-
-Restart the frontend dev server after changing Vite environment variables.
-
 ### Cannot access the backend from the frontend
 
 Check:
@@ -304,7 +294,6 @@ Use a local PostgreSQL URL:
 DATABASE_URL=postgresql://postgres:your_password@localhost:5432/moviesdb
 JWT_SECRET_KEY=replace-with-a-long-random-secret
 OMDB_API_KEY=your_omdb_api_key
-VITE_TMDB_API_KEY=your_tmdb_api_key
 VITE_API_BASE_URL=http://localhost:8000
 4. Install Backend Dependencies
 From the project root:

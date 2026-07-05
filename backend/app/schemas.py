@@ -46,3 +46,24 @@ class FavoriteDetails(BaseModel):
     genre: str
     runtime: str
     imdb_rating: str
+
+
+class MovieSearchItem(BaseModel):
+    imdb_id: str
+    title: str
+    year: str
+    poster: str
+    type: str
+
+
+class MovieSearchResponse(BaseModel):
+    results: list[MovieSearchItem]
+    total_results: int
+    page: int
+
+
+class MovieDetailsRead(FavoriteDetails):
+    plot: str
+    director: str
+    actors: str
+    type: str

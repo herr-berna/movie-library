@@ -4,12 +4,12 @@ import AppHeader from '../components/AppHeader';
 import { useAuth } from '../context/AuthContext';
 import { addFavorite, getFavorites, removeFavorite } from '../services/backendApi';
 import { getMovieDetails, getPosterUrl } from '../services/movieApi';
-import { Movie } from '../types/movie';
+import { MovieDetails as MovieDetailsType } from '../types/movie';
 
 export default function MovieDetails() {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuth();
-  const [movie, setMovie] = useState<Movie | null>(null);
+  const [movie, setMovie] = useState<MovieDetailsType | null>(null);
   const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [favoriteLoading, setFavoriteLoading] = useState(false);
@@ -34,7 +34,7 @@ export default function MovieDetails() {
     try {
       setLoading(true);
       setError(null);
-      const data = await getMovieDetails(Number(id));
+      const data = await getMovieDetails(id);
       setMovie(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar detalhes do filme');
@@ -89,10 +89,10 @@ export default function MovieDetails() {
     </div>
   );
 
-  const year = movie.release_date ? new Date(movie.release_date).getFullYear() : 'N/A';
-  const rating = movie.vote_average ? movie.vote_average.toFixed(1) : 'N/A';
-  const runtime = movie.runtime ? `${movie.runtime} min` : 'N/A';
-  const genreNames = movie.genres?.map(g => g.name).join(', ') || 'N/A';
+  const year = movie.year || 'N/A';
+  const rating = movie.imdb_rating || 'N/A';
+  const runtime = movie.runtime || 'N/A';
+  const genreNames = movie.genre || 'N/A';
   const isFavorite = Boolean(movie.imdb_id && favoriteIds.includes(movie.imdb_id));
 
   return (
@@ -104,7 +104,7 @@ export default function MovieDetails() {
       <div className="details-container">
         <div className="details-poster">
           <img 
-            src={getPosterUrl(movie.poster_path)} 
+            src={getPosterUrl(movie.poster)} 
             alt={movie.title}
           />
         </div>
@@ -149,7 +149,7 @@ export default function MovieDetails() {
 
           <div className="overview">
             <h2>Sinopse</h2>
-            <p>{movie.overview || 'Sem descrição disponível.'}</p>
+            <p>{movie.plot || 'Sem descricao disponivel.'}</p>
           </div>
         </div>
       </div>

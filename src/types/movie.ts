@@ -1,24 +1,22 @@
 export interface Movie {
-  id: number;
+  imdb_id: string;
   title: string;
-  poster_path: string | null;
-  release_date: string;
-  vote_average: number;
-  overview: string;
-  imdb_id?: string | null;
-  genre_ids?: number[];
-  runtime?: number;
-  genres?: Genre[];
+  year: string;
+  poster: string;
+  type: string;
 }
 
-export interface Genre {
-  id: number;
-  name: string;
+export interface MovieDetails extends Movie {
+  plot: string;
+  genre: string;
+  runtime: string;
+  imdb_rating: string;
+  director: string;
+  actors: string;
 }
 
 export interface ApiResponse {
   results: Movie[];
-  total_pages: number;
   total_results: number;
   page: number;
 }

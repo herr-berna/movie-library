@@ -119,3 +119,48 @@ def test_unknown_movie_returns_not_found(monkeypatch):
     monkeypatch.setattr("app.routers.favorites.get_movie_by_imdb_id", fake_omdb_lookup)
     response = client.post("/favorites", json={"imdb_id": "tt9999999"}, headers=auth_headers())
     assert response.status_code == 404
+
+
+def test_movie_search_and_details(monkeypatch):
+    async def fake_search_movies(query: str, page: int = 1) -> dict:
+        return {
+            "results": [
+                {
+                    "imdb_id": "tt0133093",
+                    "title": "The Matrix",
+                    "year": "1999",
+                    "poster": "https://example.com/poster.jpg",
+                    "type": "movie",
+                }
+            ],
+            "total_results": 1,
+            "page": page,
+        }
+
+    async def fake_omdb_lookup(imdb_id: str) -> dict[str, str]:
+        return {
+            "Response": "True",
+            "imdbID": imdb_id,
+            "Title": "The Matrix",
+            "Year": "1999",
+            "Poster": "https://example.com/poster.jpg",
+            "Genre": "Action, Sci-Fi",
+            "Runtime": "136 min",
+            "imdbRating": "8.7",
+            "Plot": "A computer hacker learns about the true nature of reality.",
+            "Director": "Lana Wachowski, Lilly Wachowski",
+            "Actors": "Keanu Reeves, Laurence Fishburne, Carrie-Anne Moss",
+            "Type": "movie",
+        }
+
+    monkeypatch.setattr("app.routers.movies.search_movies", fake_search_movies)
+    monkeypatch.setattr("app.routers.movies.get_movie_by_imdb_id", fake_omdb_lookup)
+
+    search_response = client.get("/movies/search?query=matrix")
+    assert search_response.status_code == 200
+    assert search_response.json()["results"][0]["imdb_id"] == "tt0133093"
+
+    details_response = client.get("/movies/tt0133093")
+    assert details_response.status_code == 200
+    assert details_response.json()["title"] == "The Matrix"
+    assert details_response.json()["plot"]

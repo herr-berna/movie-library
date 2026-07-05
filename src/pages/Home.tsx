@@ -1,13 +1,19 @@
 import { useState, useEffect } from 'react';
 import AppHeader from '../components/AppHeader';
 import MovieCard from '../components/MovieCard';
-import { getPopularMovies, searchMovies } from '../services/movieApi';
+import { useAuth } from '../context/AuthContext';
+import { addFavorite, getFavorites, removeFavorite } from '../services/backendApi';
+import { getCatalogMovies, searchMovies } from '../services/movieApi';
 import { Movie } from '../types/movie';
 
 export default function Home() {
+  const { user } = useAuth();
   const [movies, setMovies] = useState<Movie[]>([]);
+  const [favoriteIds, setFavoriteIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [favoriteLoadingId, setFavoriteLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [favoriteError, setFavoriteError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
@@ -22,11 +28,19 @@ export default function Home() {
     }
   }, [searchQuery]);
 
+  useEffect(() => {
+    if (user) {
+      fetchFavoriteIds();
+    } else {
+      setFavoriteIds([]);
+    }
+  }, [user]);
+
   async function fetchPopular() {
     try {
       setLoading(true);
       setError(null);
-      const data = await getPopularMovies();
+      const data = await getCatalogMovies();
       setMovies(data.results);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar filmes');
@@ -54,6 +68,40 @@ export default function Home() {
     await fetchPopular();
   }
 
+  async function fetchFavoriteIds() {
+    try {
+      setFavoriteError(null);
+      const data = await getFavorites();
+      setFavoriteIds(data.map((favorite) => favorite.imdb_id));
+    } catch (err) {
+      setFavoriteError(err instanceof Error ? err.message : 'Erro ao carregar favoritos');
+    }
+  }
+
+  async function handleFavoriteToggle(imdbId: string) {
+    if (!user) {
+      setFavoriteError('Entre na sua conta para favoritar filmes');
+      return;
+    }
+
+    try {
+      setFavoriteLoadingId(imdbId);
+      setFavoriteError(null);
+
+      if (favoriteIds.includes(imdbId)) {
+        await removeFavorite(imdbId);
+        setFavoriteIds((current) => current.filter((favoriteId) => favoriteId !== imdbId));
+      } else {
+        await addFavorite(imdbId);
+        setFavoriteIds((current) => [...current, imdbId]);
+      }
+    } catch (err) {
+      setFavoriteError(err instanceof Error ? err.message : 'Erro ao atualizar favorito');
+    } finally {
+      setFavoriteLoadingId(null);
+    }
+  }
+
   return (
     <div className="home">
       <AppHeader onSearch={setSearchQuery} />
@@ -62,6 +110,7 @@ export default function Home() {
         {loading && <div className="loading">Carregando filmes...</div>}
         
         {error && <div className="error">Erro: {error}</div>}
+        {favoriteError && <div className="error">Erro: {favoriteError}</div>}
         
         {!loading && !error && movies.length === 0 && (
           <div className="no-results">Nenhum filme encontrado.</div>
@@ -70,7 +119,13 @@ export default function Home() {
         {!loading && !error && movies.length > 0 && (
           <div className="movies-grid">
             {movies.map((movie) => (
-              <MovieCard key={movie.id} movie={movie} />
+              <MovieCard
+                key={movie.imdb_id}
+                movie={movie}
+                isFavorite={favoriteIds.includes(movie.imdb_id)}
+                favoriteLoading={favoriteLoadingId === movie.imdb_id}
+                onFavoriteToggle={handleFavoriteToggle}
+              />
             ))}
           </div>
         )}
